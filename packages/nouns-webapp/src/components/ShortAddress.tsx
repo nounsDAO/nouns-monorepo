@@ -4,6 +4,7 @@ import { blo } from 'blo';
 import { useEnsAvatar, useEnsName } from 'wagmi';
 
 import { formatShortAddress } from '@/utils/addressAndENSDisplayUtils';
+import { isDisplayableName } from '@/utils/lookupNNSOrENS';
 import { containsBlockedText } from '@/utils/moderation/containsBlockedText';
 import { resolveNounContractAddress } from '@/utils/resolveNounsContractAddress';
 import { Address } from '@/utils/types';
@@ -15,7 +16,8 @@ interface ShortAddressProps {
 }
 
 const ShortAddress: React.FC<ShortAddressProps> = ({ address, avatar = false, size = 24 }) => {
-  const { data: ensName } = useEnsName({ address });
+  const { data: reverseName } = useEnsName({ address });
+  const ensName = isDisplayableName(reverseName) ? reverseName : undefined;
   const resolvedName = ensName ?? resolveNounContractAddress(address);
   const isBlocklisted = resolvedName ? containsBlockedText(resolvedName, 'en') : false;
   const shortAddress = formatShortAddress(address);

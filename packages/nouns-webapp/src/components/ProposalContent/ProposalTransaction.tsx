@@ -18,6 +18,14 @@ type ProposalTransactionProps = {
   transaction: ProposalDetail;
 };
 
+// In a list without texts each address is a link, as a single address is.
+const linkAddresses = (content: string) =>
+  /^\[[^"]*]$/.test(content)
+    ? content
+        .split(/(0x[\dA-Fa-f]{40}\b)/)
+        .map((part, i) => <Fragment key={i}>{linkIfAddress(part)}</Fragment>)
+    : linkIfAddress(content);
+
 export default function ProposalTransaction({ transaction }: Readonly<ProposalTransactionProps>) {
   const chainId = defaultChain.id;
   const args = transaction.args ?? [transaction.callData];
@@ -37,7 +45,7 @@ export default function ProposalTransaction({ transaction }: Readonly<ProposalTr
               <Fragment key={i}>
                 <span key={i}>
                   &emsp;
-                  {linkIfAddress(content)}
+                  {linkAddresses(content)}
                   {args.length - 1 === i ? '' : ','}
                 </span>
                 <br />

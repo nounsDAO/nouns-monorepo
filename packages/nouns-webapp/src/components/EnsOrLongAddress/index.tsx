@@ -10,13 +10,13 @@ interface EnsOrLongAddressProps {
 }
 
 /**
- * Resolves ENS for address if one exists, otherwise falls back to full address
+ * The full address, followed by its ENS name if one exists
  */
 const EnsOrLongAddress: React.FC<EnsOrLongAddressProps> = props => {
   const { address } = props;
   const ens = useReverseENSLookUp(address);
   const ensMatchesBlocklistRegex = containsBlockedText(ens || '', 'en');
-  return <>{ens && !ensMatchesBlocklistRegex ? ens : address}</>;
+  return <>{ens && !ensMatchesBlocklistRegex ? `${address} (${ens})` : address}</>;
 };
 
 export default EnsOrLongAddress;
