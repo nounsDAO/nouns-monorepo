@@ -230,6 +230,10 @@ msgstr "提出提案需要 {threshold} 票"
 msgid "Withdraw Nouns from escrow"
 msgstr "从托管中提取 Nouns"
 
+#: src/pages/Vote/index.tsx
+msgid "The proposal may have been edited a moment ago. This page is reading it again."
+msgstr "此提案可能刚刚被编辑过。本页面正在重新读取该提案。"
+
 #: src/components/ProposalActionsModal/steps/SelectProposalActionStep/index.tsx
 msgid "Add Proposal Action"
 msgstr "添加提案操作"
@@ -455,6 +459,10 @@ msgstr "查看门槛信息"
 msgid "Active"
 msgstr "活跃"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This site cannot tell which function this action runs."
+msgstr "本网站无法判断此操作会运行哪个函数。"
+
 #: src/components/ProposalActionsModal/steps/TransferFundsReviewStep/index.tsx
 #: src/components/ProposalActionsModal/steps/TransferFundsDetailsStep/index.tsx
 msgid "Add Transfer Funds Action"
@@ -587,7 +595,6 @@ msgstr "我们建议，在您预估的提案执行时间和流支付开始时间
 msgid "Forking is the crypto-native way for groups of token holders to exit together into a new instance of their protocol, resulting in maximal conservation of momentum in the ecosystem."
 msgstr "分叉为代币持有者群体提供了一种加密原生途径，使他们能够共同过渡到协议的新实例中，从而最大限度地维系生态系统的发展势头。"
 
-#: src/components/ProposalContent/ProposalTransactions.tsx
 #: src/components/ProposalContent/ProposalTransaction.tsx
 msgid "This transaction was automatically added to refill the TokenBuyer. Proposers do not receive this ETH."
 msgstr "此交易被自动添加以补充 TokenBuyer。提案者不会收到这些 ETH。"
@@ -604,6 +611,10 @@ msgstr "查看候选人"
 #: src/components/ProposalStatus/index.tsx
 msgid "Succeeded"
 msgstr "成功"
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The function name in the proposal is not a valid function signature."
+msgstr "提案中的函数名称不是有效的函数签名。"
 
 #: src/pages/Vote/index.tsx
 msgid "Proposal Executed!"
@@ -958,6 +969,10 @@ msgid "Download official Nouns DAO brand assets including our iconic noggles in 
 msgstr "下载官方 Nouns DAO 品牌资产，包括我们标志性的眼镜，提供多种格式。"
 
 #: src/pages/Vote/index.tsx
+msgid "The proposal data shown on this page does not match the Nouns DAO governor contract. Voting is disabled. Do not rely on the description or the transactions below."
+msgstr "本页面显示的提案数据与 Nouns DAO 治理合约不一致。投票已禁用。请勿依赖下方的描述或交易。"
+
+#: src/pages/Vote/index.tsx
 msgid "Only visible to you"
 msgstr "仅对您可见"
 
@@ -975,6 +990,10 @@ msgstr "委托"
 #: src/pages/CreateCandidate/index.tsx
 msgid "{0} ETH fee upon submission"
 msgstr "提交时需支付 {0} ETH 费用"
+
+#: src/pages/Vote/index.tsx
+msgid "This page could not read the Nouns DAO governor contract, so it cannot check this proposal. Voting is disabled until it can."
+msgstr "本页面无法读取 Nouns DAO 治理合约，因此无法核对此提案。在能够核对之前，投票已禁用。"
 
 #: src/pages/CandidateHistoryPage/index.tsx
 msgid "Proposal Candidate"
@@ -1594,9 +1613,7 @@ msgstr "委托已更新！"
 msgid "Auction ends in"
 msgstr "拍卖剩余时间"
 
-#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( Number(formatUnits(BigInt(d.callData.split(',')[1]), 6)), )
-#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( Number(formatUnits(BigInt(transaction.callData.split(',')[1]), 6)), )
-#: src/components/ProposalContent/ProposalTransactions.tsx
+#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( formatUnits(BigInt(args[1]), 6) as Intl.StringNumericLiteral, )
 #: src/components/ProposalContent/ProposalTransaction.tsx
 msgid "This transaction sends {0} USDC to <0/> via the DAO's PayerContract."
 msgstr "此交易通过 DAO 的支付合约向 <0/> 发送 {0} USDC。"
@@ -1794,6 +1811,14 @@ msgstr "眼镜"
 msgid "You have no Votes."
 msgstr "您没有投票。"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The proposal calls it “{claimed}”. That name was chosen by the proposer and is not verified."
+msgstr "提案将其称为“{claimed}”。该名称由提案者选择，未经验证。"
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs {knownFunction} (selector {selector})."
+msgstr "此操作运行 {knownFunction}（选择器 {selector}）。"
+
 #: src/components/StreamWithdrawModal/index.tsx
 msgid "There was an error withdrawing to your wallet."
 msgstr "提取到您的钱包时出错。"
@@ -1829,6 +1854,10 @@ msgstr "候选人"
 #: src/components/Documentation/index.tsx
 msgid "Nouns DUNA is a legally recognized Decentralized Unincorporated Nonprofit Association established in Wyoming via <0/> designed to provide a robust legal framework that aligns with the decentralized nature of Nouns DAO. This structure allows Nouns DAO to operate with limited liability protection and legal clarity without compromising its decentralized governance ethos."
 msgstr "Nouns DUNA是一个在怀俄明州通过<0/>设立的法律认可的去中心化非注册非营利协会，旨在提供与Nouns DAO去中心化性质相符的强大法律框架。这种结构使Nouns DAO能够在有限责任保护和法律明确性下运营，而不损害其去中心化治理精神。"
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs a function this site does not know (selector {selector})."
+msgstr "此操作运行本网站不认识的函数（选择器 {selector}）。"
 
 #: src/components/Banner/index.tsx
 msgid "EVERY DAY,"

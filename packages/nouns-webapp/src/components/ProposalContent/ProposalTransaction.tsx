@@ -7,9 +7,10 @@ import { formatEther, formatUnits } from 'viem';
 import ShortAddress from '@/components/ShortAddress';
 import { nounsTokenBuyerAddress, nounsPayerAddress } from '@/contracts';
 import { defaultChain } from '@/wagmi';
-import { ProposalDetail } from '@/wrappers/nounsDao';
+import { ProposalDetail, rawCallText } from '@/wrappers/nounsDao';
 
 import classes from './ProposalContent.module.css';
+import RawCallNote from './RawCallNote';
 
 import { linkIfAddress } from '.';
 
@@ -19,6 +20,7 @@ type ProposalTransactionProps = {
 
 export default function ProposalTransaction({ transaction }: Readonly<ProposalTransactionProps>) {
   const chainId = defaultChain.id;
+  const args = transaction.args ?? [transaction.callData];
 
   return (
     <li className="m-0">
@@ -30,13 +32,13 @@ export default function ProposalTransaction({ transaction }: Readonly<ProposalTr
       {transaction.functionSig ? (
         <>
           (<br />
-          {transaction.callData.split(',').map((content, i) => {
+          {args.map((content, i) => {
             return (
               <Fragment key={i}>
                 <span key={i}>
                   &emsp;
                   {linkIfAddress(content)}
-                  {transaction.callData.split(',').length - 1 === i ? '' : ','}
+                  {args.length - 1 === i ? '' : ','}
                 </span>
                 <br />
               </Fragment>
@@ -45,10 +47,12 @@ export default function ProposalTransaction({ transaction }: Readonly<ProposalTr
           )
         </>
       ) : (
-        transaction.callData
+        <> {rawCallText(transaction)}</>
       )}
+      {!transaction.functionSig && <RawCallNote transaction={transaction} />}
       {transaction.target.toLowerCase() === nounsTokenBuyerAddress[chainId].toLowerCase() &&
-        transaction.functionSig === 'transfer' && (
+        transaction.functionSig === 'transfer' &&
+        transaction.args === undefined && (
           <div className={classes.txnInfoText}>
             <div className={classes.txnInfoIconWrapper}>
               <InformationCircleIcon className={classes.txnInfoIcon} />
@@ -71,11 +75,10 @@ export default function ProposalTransaction({ transaction }: Readonly<ProposalTr
               <Trans>
                 This transaction sends{' '}
                 {Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format(
-                  Number(formatUnits(BigInt(transaction.callData.split(',')[1]), 6)),
+                  formatUnits(BigInt(args[1]), 6) as Intl.StringNumericLiteral,
                 )}{' '}
-                USDC to{' '}
-                <ShortAddress address={transaction.callData.split(',')[0] as `0x${string}`} /> via
-                the DAO&apos;s PayerContract.
+                USDC to <ShortAddress address={args[0] as `0x${string}`} /> via the DAO&apos;s
+                PayerContract.
               </Trans>
             </div>
           </div>

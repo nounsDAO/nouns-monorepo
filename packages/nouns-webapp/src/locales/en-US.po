@@ -230,6 +230,10 @@ msgstr "Making a proposal requires {threshold} votes"
 msgid "Withdraw Nouns from escrow"
 msgstr "Withdraw Nouns from escrow"
 
+#: src/pages/Vote/index.tsx
+msgid "The proposal may have been edited a moment ago. This page is reading it again."
+msgstr "The proposal may have been edited a moment ago. This page is reading it again."
+
 #: src/components/ProposalActionsModal/steps/SelectProposalActionStep/index.tsx
 msgid "Add Proposal Action"
 msgstr "Add Proposal Action"
@@ -455,6 +459,10 @@ msgstr "View Threshold Info"
 msgid "Active"
 msgstr "Active"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This site cannot tell which function this action runs."
+msgstr "This site cannot tell which function this action runs."
+
 #: src/components/ProposalActionsModal/steps/TransferFundsReviewStep/index.tsx
 #: src/components/ProposalActionsModal/steps/TransferFundsDetailsStep/index.tsx
 msgid "Add Transfer Funds Action"
@@ -587,7 +595,6 @@ msgstr "We suggest adding a buffer between when you assume the proposal to be ex
 msgid "Forking is the crypto-native way for groups of token holders to exit together into a new instance of their protocol, resulting in maximal conservation of momentum in the ecosystem."
 msgstr "Forking is the crypto-native way for groups of token holders to exit together into a new instance of their protocol, resulting in maximal conservation of momentum in the ecosystem."
 
-#: src/components/ProposalContent/ProposalTransactions.tsx
 #: src/components/ProposalContent/ProposalTransaction.tsx
 msgid "This transaction was automatically added to refill the TokenBuyer. Proposers do not receive this ETH."
 msgstr "This transaction was automatically added to refill the TokenBuyer. Proposers do not receive this ETH."
@@ -604,6 +611,10 @@ msgstr "View the candidate"
 #: src/components/ProposalStatus/index.tsx
 msgid "Succeeded"
 msgstr "Succeeded"
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The function name in the proposal is not a valid function signature."
+msgstr "The function name in the proposal is not a valid function signature."
 
 #: src/pages/Vote/index.tsx
 msgid "Proposal Executed!"
@@ -958,6 +969,10 @@ msgid "Download official Nouns DAO brand assets including our iconic noggles in 
 msgstr "Download official Nouns DAO brand assets including our iconic noggles in various formats."
 
 #: src/pages/Vote/index.tsx
+msgid "The proposal data shown on this page does not match the Nouns DAO governor contract. Voting is disabled. Do not rely on the description or the transactions below."
+msgstr "The proposal data shown on this page does not match the Nouns DAO governor contract. Voting is disabled. Do not rely on the description or the transactions below."
+
+#: src/pages/Vote/index.tsx
 msgid "Only visible to you"
 msgstr "Only visible to you"
 
@@ -975,6 +990,10 @@ msgstr "Delegate"
 #: src/pages/CreateCandidate/index.tsx
 msgid "{0} ETH fee upon submission"
 msgstr "{0} ETH fee upon submission"
+
+#: src/pages/Vote/index.tsx
+msgid "This page could not read the Nouns DAO governor contract, so it cannot check this proposal. Voting is disabled until it can."
+msgstr "This page could not read the Nouns DAO governor contract, so it cannot check this proposal. Voting is disabled until it can."
 
 #: src/pages/CandidateHistoryPage/index.tsx
 msgid "Proposal Candidate"
@@ -1594,9 +1613,7 @@ msgstr "Delegate Updated!"
 msgid "Auction ends in"
 msgstr "Auction ends in"
 
-#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( Number(formatUnits(BigInt(d.callData.split(',')[1]), 6)), )
-#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( Number(formatUnits(BigInt(transaction.callData.split(',')[1]), 6)), )
-#: src/components/ProposalContent/ProposalTransactions.tsx
+#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( formatUnits(BigInt(args[1]), 6) as Intl.StringNumericLiteral, )
 #: src/components/ProposalContent/ProposalTransaction.tsx
 msgid "This transaction sends {0} USDC to <0/> via the DAO's PayerContract."
 msgstr "This transaction sends {0} USDC to <0/> via the DAO's PayerContract."
@@ -1794,6 +1811,14 @@ msgstr "Glasses"
 msgid "You have no Votes."
 msgstr "You have no Votes."
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The proposal calls it “{claimed}”. That name was chosen by the proposer and is not verified."
+msgstr "The proposal calls it “{claimed}”. That name was chosen by the proposer and is not verified."
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs {knownFunction} (selector {selector})."
+msgstr "This action runs {knownFunction} (selector {selector})."
+
 #: src/components/StreamWithdrawModal/index.tsx
 msgid "There was an error withdrawing to your wallet."
 msgstr "There was an error withdrawing to your wallet."
@@ -1829,6 +1854,10 @@ msgstr "Candidate"
 #: src/components/Documentation/index.tsx
 msgid "Nouns DUNA is a legally recognized Decentralized Unincorporated Nonprofit Association established in Wyoming via <0/> designed to provide a robust legal framework that aligns with the decentralized nature of Nouns DAO. This structure allows Nouns DAO to operate with limited liability protection and legal clarity without compromising its decentralized governance ethos."
 msgstr "Nouns DUNA is a legally recognized Decentralized Unincorporated Nonprofit Association established in Wyoming via <0/> designed to provide a robust legal framework that aligns with the decentralized nature of Nouns DAO. This structure allows Nouns DAO to operate with limited liability protection and legal clarity without compromising its decentralized governance ethos."
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs a function this site does not know (selector {selector})."
+msgstr "This action runs a function this site does not know (selector {selector})."
 
 #: src/components/Banner/index.tsx
 msgid "EVERY DAY,"

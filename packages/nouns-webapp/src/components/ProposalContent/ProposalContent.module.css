@@ -94,6 +94,12 @@
   align-items: center;
 }
 
+/* the claimed name is one long word and must wrap inside the note */
+.txnInfoWrappingText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .hasSidebar.section {
   padding-top: 0;
   margin-top: 0;
