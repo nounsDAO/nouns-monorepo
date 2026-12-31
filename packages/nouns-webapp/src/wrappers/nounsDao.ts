@@ -25,6 +25,7 @@ import {
   map,
   pipe,
   sort,
+  sortBy,
 } from 'remeda';
 import {
   type AbiParameter,
@@ -39,13 +40,7 @@ import {
   toHex,
 } from 'viem';
 import { mainnet } from 'viem/chains';
-import {
-  useAccount,
-  useBlockNumber,
-  usePublicClient,
-  useReadContract,
-  useReadContracts,
-} from 'wagmi';
+import { useAccount, useBlockNumber, usePublicClient, useReadContracts } from 'wagmi';
 
 import {
   nounsGovernorAbi,
@@ -766,8 +761,8 @@ const parsePartialSubgraphProposal = (
     id: proposal.id,
     title: proposal.title ?? 'Untitled',
     status: getProposalState(
-      Number(blockNumber),
-      new Date((timestamp ?? 0) * 1000),
+      blockNumber === undefined ? undefined : Number(blockNumber),
+      timestamp === undefined ? undefined : new Date(timestamp * 1000),
       proposal,
       isDaoGteV3,
       onTimelockV1,
@@ -822,7 +817,7 @@ const parseSubgraphProposal = (
     proposer: proposal.proposer?.id as Address,
     status: getProposalState(
       blockNumber,
-      new Date((timestamp ?? 0) * 1000),
+      timestamp === undefined ? undefined : new Date(timestamp * 1000),
       proposal,
       isDaoGteV3,
       onTimelockV1,
@@ -856,7 +851,7 @@ export const useAllProposalsViaSubgraph = (): PartialProposalData => {
   const proposals = pipe(
     data?.proposals ?? [],
     map(proposal => {
-      return parsePartialSubgraphProposal(proposal, Number(blockNumber), timestamp, isDaoGteV3);
+      return parsePartialSubgraphProposal(proposal, blockNumber, timestamp, isDaoGteV3);
     }),
     filter((x): x is PartialProposal => x !== undefined),
   );
@@ -962,11 +957,17 @@ export const useProposal = (id: string | number, toUpdate?: boolean) => {
   const { data } = useQuery<{ proposal: Maybe<GraphQLProposal> }>(query, { variables });
   const proposal = data?.proposal ?? undefined;
 
-  return parseSubgraphProposal(proposal, Number(blockNumber), timestamp, toUpdate, isDaoGteV3);
+  return parseSubgraphProposal(
+    proposal,
+    blockNumber === undefined ? undefined : Number(blockNumber),
+    timestamp,
+    toUpdate,
+    isDaoGteV3,
+  );
 };
 
-/** `failed`: the governor could not be read. `mismatch`: it holds another proposal than the subgraph. */
-export type GovernorCheck = 'pending' | 'failed' | 'verified' | 'mismatch';
+/** `mismatch`: the governor holds another proposal than the subgraph. */
+export type GovernorCheck = 'pending' | 'verified' | 'mismatch';
 
 /** The four lists that `getActions` returns: targets, values, signatures and calldatas. */
 export type GovernorActions = readonly [
@@ -1031,12 +1032,15 @@ const GOVERNOR_READ_LIMIT_MS = 15_000;
 const REREAD_INTERVAL_MS = 5_000;
 const REREAD_LIMIT_MS = 180_000;
 
-/** A proposal from the subgraph, compared with what the governor holds. */
+/** A proposal from the subgraph, compared with the governor. If they agree, state and numbers are the governor's. */
 export const useCheckedProposal = (
   id: number,
 ): {
   proposal: Proposal | undefined;
+  /** The result for the governor's last answer. */
   check: GovernorCheck;
+  /** Whether the governor could not be read since. */
+  hasFailed: boolean;
 } => {
   const { data: blockNumber } = useBlockNumber();
   const timestamp = useBlockTimestamp(blockNumber);
@@ -1049,16 +1053,35 @@ export const useCheckedProposal = (
   const answer = data?.proposal ?? undefined;
   const proposal = parseSubgraphProposal(
     answer,
-    Number(blockNumber),
+    blockNumber === undefined ? undefined : Number(blockNumber),
     timestamp,
     undefined,
     isDaoGteV3,
   );
-  const actionsRead = useReadContract({
-    abi: getActionsAbi,
-    address: nounsGovernorAddress[defaultChain.id],
-    functionName: 'getActions',
-    args: [BigInt(Number.isInteger(id) && id > 0 ? id : 0)],
+  const publicClient = usePublicClient();
+  const governorRead = useReactQuery({
+    queryKey: ['governorProposal', id],
+    queryFn: async () => {
+      const governor = {
+        address: nounsGovernorAddress[defaultChain.id],
+        args: [BigInt(Number.isInteger(id) && id > 0 ? id : 0)],
+      } as const;
+      // One request (0: never cut it), so all three are from one block. When the state allows a vote, the
+      // actions are final.
+      const [actions, state, data] = await publicClient.multicall({
+        batchSize: 0,
+        contracts: [
+          { ...governor, abi: getActionsAbi, functionName: 'getActions' },
+          { ...governor, abi: nounsGovernorAbi, functionName: 'state' },
+          { ...governor, abi: nounsGovernorAbi, functionName: 'proposalsV3' },
+        ],
+      });
+      if (actions.error) throw actions.error;
+      // `state` also fails for a proposal that the governor doesn't know. That one has no actions.
+      const error = state.error ?? data.error;
+      if (error && actions.result[0].length > 0) throw error;
+      return { actions: actions.result, state: state.result, data: data.result };
+    },
   });
 
   const [lateId, setLateId] = useState<number>();
@@ -1067,20 +1090,21 @@ export const useCheckedProposal = (
     return () => clearTimeout(timer);
   }, [id]);
 
-  const comparison = checkProposalAgainstGovernor(id, answer, actionsRead.data);
+  const { actions, state, data: onchain } = governorRead.data ?? {};
+  const check = checkProposalAgainstGovernor(id, answer, actions);
   // A failed attempt counts until a later one succeeds.
   const hasFailed =
-    actionsRead.failureCount > 0 ||
-    actionsRead.errorUpdatedAt > actionsRead.dataUpdatedAt ||
-    (actionsRead.data === undefined && lateId === id);
+    check !== 'mismatch' &&
+    (governorRead.failureCount > 0 ||
+      governorRead.errorUpdatedAt > governorRead.dataUpdatedAt ||
+      (governorRead.data === undefined && lateId === id));
 
-  const check = hasFailed && comparison !== 'mismatch' ? 'failed' : comparison;
-  const { refetch: refetchActions } = actionsRead;
+  const { refetch: refetchGovernor } = governorRead;
   useEffect(() => {
-    if (check !== 'mismatch' && check !== 'failed') return;
+    if (check !== 'mismatch' && !hasFailed) return;
     const interval = setInterval(() => {
       if (check === 'mismatch') refetchProposal().catch(() => undefined);
-      refetchActions({ cancelRefetch: false });
+      refetchGovernor({ cancelRefetch: false });
     }, REREAD_INTERVAL_MS);
     const limit = setTimeout(() => {
       clearInterval(interval);
@@ -1089,9 +1113,39 @@ export const useCheckedProposal = (
       clearInterval(interval);
       clearTimeout(limit);
     };
-  }, [id, check, refetchProposal, refetchActions]);
+  }, [id, check, hasFailed, refetchProposal, refetchGovernor]);
 
-  return { proposal, check };
+  const result = { proposal, check, hasFailed };
+  if (!proposal || !onchain || check !== 'verified') return result;
+  // The governor's last answer stays on the page when a later read fails.
+  return {
+    ...result,
+    proposal: {
+      ...proposal,
+      // The page has always shown a proposal that can still be updated as pending.
+      status: state === ProposalState.UPDATABLE ? ProposalState.PENDING : (state as ProposalState),
+      // Addresses in lower case and signers in this order, as the subgraph returns them.
+      proposer: lowerCase(onchain.proposer),
+      signers: pipe(
+        onchain.signers,
+        map(signer => ({ id: lowerCase(signer) })),
+        sortBy(({ id: signer }) => signer),
+      ),
+      forCount: Number(onchain.forVotes),
+      againstCount: Number(onchain.againstVotes),
+      abstainCount: Number(onchain.abstainVotes),
+      startBlock: onchain.startBlock,
+      endBlock: onchain.endBlock,
+      updatePeriodEndBlock: onchain.updatePeriodEndBlock,
+      objectionPeriodEndBlock: onchain.objectionPeriodEndBlock,
+      eta: onchain.eta > 0n ? new Date(Number(onchain.eta) * 1000) : undefined,
+      quorumVotes: Number(onchain.quorumVotes),
+      // The governor counts a voter's Nouns at the start block. For old proposals it was the creation block.
+      ...((state === ProposalState.ACTIVE || state === ProposalState.OBJECTION_PERIOD) && {
+        voteSnapshotBlock: onchain.startBlock,
+      }),
+    },
+  };
 };
 
 export const useProposalTitles = (ids: number[]): ProposalTitle[] | undefined => {
