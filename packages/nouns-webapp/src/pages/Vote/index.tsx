@@ -113,7 +113,7 @@ const VotePage = () => {
   const [isObjectionPeriod, setIsObjectionPeriod] = useState<boolean>(false);
   const [forkPeriodMessage, setForkPeriodMessage] = useState<ReactNode>(<></>);
   const [isExecutable, setIsExecutable] = useState<boolean>(true);
-  const { proposal, check, isRereading } = useCheckedProposal(Number(id));
+  const { proposal, check } = useCheckedProposal(Number(id));
   const isChecked = check === 'verified';
   if (showVoteModal && !isChecked) setShowVoteModal(false);
   const proposalVersions = useProposalVersions(Number(id));
@@ -523,24 +523,16 @@ const VotePage = () => {
         {check === 'mismatch' && (
           <Alert variant="danger">
             <Trans>
-              The proposal data shown on this page does not match the Nouns DAO governor contract.
-              Voting is disabled. Do not rely on the description or the transactions below.
+              The data shown here does not match the Nouns DAO governor contract. Voting is
+              disabled. Do not rely on it.
             </Trans>
-            {isRereading && (
-              <>
-                {' '}
-                <Trans>
-                  The proposal may have been edited a moment ago. This page is reading it again.
-                </Trans>
-              </>
-            )}
           </Alert>
         )}
         {check === 'failed' && (
           <Alert variant="warning">
             <Trans>
-              This page could not read the Nouns DAO governor contract, so it cannot check this
-              proposal. Voting is disabled until it can.
+              This page could not read the Nouns DAO governor contract. Voting is disabled until it
+              can.
             </Trans>
           </Alert>
         )}

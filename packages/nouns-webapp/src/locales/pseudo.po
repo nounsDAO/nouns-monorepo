@@ -147,6 +147,10 @@ msgstr ""
 msgid "Select signatures"
 msgstr ""
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The function name in the proposal is not valid."
+msgstr ""
+
 #: src/components/ProposalActionsModal/steps/FunctionCallEnterArgsStep/index.tsx
 msgid "Invalid Arguments"
 msgstr ""
@@ -228,10 +232,6 @@ msgstr ""
 #: src/pages/Fork/WithdrawNounsButton.tsx
 #: src/pages/Fork/WithdrawNounsButton.tsx
 msgid "Withdraw Nouns from escrow"
-msgstr ""
-
-#: src/pages/Vote/index.tsx
-msgid "The proposal may have been edited a moment ago. This page is reading it again."
 msgstr ""
 
 #: src/components/ProposalActionsModal/steps/SelectProposalActionStep/index.tsx
@@ -426,6 +426,10 @@ msgstr ""
 msgid "Address"
 msgstr ""
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The proposal calls it “{claimed}”. That name is not verified."
+msgstr ""
+
 #: src/pages/Vote/index.tsx
 msgid "Proposal Canceled!"
 msgstr ""
@@ -610,10 +614,6 @@ msgstr ""
 #: src/components/ProposalStatusCopy/index.tsx
 #: src/components/ProposalStatus/index.tsx
 msgid "Succeeded"
-msgstr ""
-
-#: src/components/ProposalContent/RawCallNote.tsx
-msgid "The function name in the proposal is not a valid function signature."
 msgstr ""
 
 #: src/pages/Vote/index.tsx
@@ -969,10 +969,6 @@ msgid "Download official Nouns DAO brand assets including our iconic noggles in 
 msgstr ""
 
 #: src/pages/Vote/index.tsx
-msgid "The proposal data shown on this page does not match the Nouns DAO governor contract. Voting is disabled. Do not rely on the description or the transactions below."
-msgstr ""
-
-#: src/pages/Vote/index.tsx
 msgid "Only visible to you"
 msgstr ""
 
@@ -989,10 +985,6 @@ msgstr ""
 #. placeholder {0}: createCandidateCost ? formatEther(createCandidateCost) : '0'
 #: src/pages/CreateCandidate/index.tsx
 msgid "{0} ETH fee upon submission"
-msgstr ""
-
-#: src/pages/Vote/index.tsx
-msgid "This page could not read the Nouns DAO governor contract, so it cannot check this proposal. Voting is disabled until it can."
 msgstr ""
 
 #: src/pages/CandidateHistoryPage/index.tsx
@@ -1188,6 +1180,10 @@ msgstr ""
 msgid "Remove sponsorship"
 msgstr ""
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs a function this site does not know."
+msgstr ""
+
 #: src/components/NounderNounContent/index.tsx
 msgid "All Noun auction proceeds are sent to the"
 msgstr ""
@@ -1218,6 +1214,10 @@ msgstr ""
 
 #: src/pages/CreateCandidate/index.tsx
 msgid "Candidate Created!"
+msgstr ""
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs {knownFunction}."
 msgstr ""
 
 #: src/pages/CreateProposal/index.tsx
@@ -1381,6 +1381,10 @@ msgstr ""
 #: src/components/ProposalActionsModal/steps/FunctionCallReviewStep/index.tsx
 #: src/components/ProposalActionsModal/steps/FunctionCallEnterArgsStep/index.tsx
 msgid "Back"
+msgstr ""
+
+#: src/pages/Vote/index.tsx
+msgid "This page could not read the Nouns DAO governor contract. Voting is disabled until it can."
 msgstr ""
 
 #: src/pages/TraitsPage.tsx
@@ -1729,6 +1733,10 @@ msgstr ""
 msgid "Transaction Successful!"
 msgstr ""
 
+#: src/pages/Vote/index.tsx
+msgid "The data shown here does not match the Nouns DAO governor contract. Voting is disabled. Do not rely on it."
+msgstr ""
+
 #: src/pages/Playground/index.tsx
 msgid "Generate Nouns"
 msgstr ""
@@ -1811,14 +1819,6 @@ msgstr ""
 msgid "You have no Votes."
 msgstr ""
 
-#: src/components/ProposalContent/RawCallNote.tsx
-msgid "The proposal calls it “{claimed}”. That name was chosen by the proposer and is not verified."
-msgstr ""
-
-#: src/components/ProposalContent/RawCallNote.tsx
-msgid "This action runs {knownFunction} (selector {selector})."
-msgstr ""
-
 #: src/components/StreamWithdrawModal/index.tsx
 msgid "There was an error withdrawing to your wallet."
 msgstr ""
@@ -1853,10 +1853,6 @@ msgstr ""
 
 #: src/components/Documentation/index.tsx
 msgid "Nouns DUNA is a legally recognized Decentralized Unincorporated Nonprofit Association established in Wyoming via <0/> designed to provide a robust legal framework that aligns with the decentralized nature of Nouns DAO. This structure allows Nouns DAO to operate with limited liability protection and legal clarity without compromising its decentralized governance ethos."
-msgstr ""
-
-#: src/components/ProposalContent/RawCallNote.tsx
-msgid "This action runs a function this site does not know (selector {selector})."
 msgstr ""
 
 #: src/components/Banner/index.tsx

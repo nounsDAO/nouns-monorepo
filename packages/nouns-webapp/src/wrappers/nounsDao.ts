@@ -1037,8 +1037,6 @@ export const useCheckedProposal = (
 ): {
   proposal: Proposal | undefined;
   check: GovernorCheck;
-  /** Whether a difference is still being read again. */
-  isRereading: boolean;
 } => {
   const { data: blockNumber } = useBlockNumber();
   const timestamp = useBlockTimestamp(blockNumber);
@@ -1078,7 +1076,6 @@ export const useCheckedProposal = (
 
   const check = hasFailed && comparison !== 'mismatch' ? 'failed' : comparison;
   const { refetch: refetchActions } = actionsRead;
-  const [hasGivenUp, setHasGivenUp] = useState(false);
   useEffect(() => {
     if (check !== 'mismatch' && check !== 'failed') return;
     const interval = setInterval(() => {
@@ -1087,16 +1084,14 @@ export const useCheckedProposal = (
     }, REREAD_INTERVAL_MS);
     const limit = setTimeout(() => {
       clearInterval(interval);
-      setHasGivenUp(true);
     }, REREAD_LIMIT_MS);
     return () => {
       clearInterval(interval);
       clearTimeout(limit);
-      setHasGivenUp(false);
     };
   }, [id, check, refetchProposal, refetchActions]);
 
-  return { proposal, check, isRereading: check === 'mismatch' && !hasGivenUp };
+  return { proposal, check };
 };
 
 export const useProposalTitles = (ids: number[]): ProposalTitle[] | undefined => {

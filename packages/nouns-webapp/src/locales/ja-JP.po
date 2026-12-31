@@ -152,6 +152,10 @@ msgstr "終了しました"
 msgid "Select signatures"
 msgstr "署名を選択"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The function name in the proposal is not valid."
+msgstr "提案に記載された関数名は無効です。"
+
 #: src/components/ProposalActionsModal/steps/FunctionCallEnterArgsStep/index.tsx
 msgid "Invalid Arguments"
 msgstr "無効な引数"
@@ -234,10 +238,6 @@ msgstr "提案を行うには{threshold}票が必要です"
 #: src/pages/Fork/WithdrawNounsButton.tsx
 msgid "Withdraw Nouns from escrow"
 msgstr "エスクローからNounsを引き出す"
-
-#: src/pages/Vote/index.tsx
-msgid "The proposal may have been edited a moment ago. This page is reading it again."
-msgstr "この提案は少し前に編集された可能性があります。このページは提案をもう一度読み込んでいます。"
 
 #: src/components/ProposalActionsModal/steps/SelectProposalActionStep/index.tsx
 msgid "Add Proposal Action"
@@ -431,6 +431,10 @@ msgstr "Nouns DUNA"
 msgid "Address"
 msgstr "アドレス"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The proposal calls it “{claimed}”. That name is not verified."
+msgstr "提案ではこれを「{claimed}」と呼んでいます。この名前は検証されていません。"
+
 #: src/pages/Vote/index.tsx
 msgid "Proposal Canceled!"
 msgstr "提案がキャンセルされました！"
@@ -616,10 +620,6 @@ msgstr "候補者を表示"
 #: src/components/ProposalStatus/index.tsx
 msgid "Succeeded"
 msgstr "成功しました"
-
-#: src/components/ProposalContent/RawCallNote.tsx
-msgid "The function name in the proposal is not a valid function signature."
-msgstr "提案に記載された関数名は、有効な関数シグネチャではありません。"
 
 #: src/pages/Vote/index.tsx
 msgid "Proposal Executed!"
@@ -974,10 +974,6 @@ msgid "Download official Nouns DAO brand assets including our iconic noggles in 
 msgstr "さまざまな形式での象徴的なノグルを含む公式のNouns DAOブランド資産をダウンロードしてください。"
 
 #: src/pages/Vote/index.tsx
-msgid "The proposal data shown on this page does not match the Nouns DAO governor contract. Voting is disabled. Do not rely on the description or the transactions below."
-msgstr "このページに表示されている提案データは、Nouns DAOのガバナーコントラクトと一致しません。投票は無効になっています。以下の説明文やトランザクションを信頼しないでください。"
-
-#: src/pages/Vote/index.tsx
 msgid "Only visible to you"
 msgstr "あなたにのみ表示されます"
 
@@ -995,10 +991,6 @@ msgstr "投票を委任する"
 #: src/pages/CreateCandidate/index.tsx
 msgid "{0} ETH fee upon submission"
 msgstr "提出時に{0} ETHの手数料"
-
-#: src/pages/Vote/index.tsx
-msgid "This page could not read the Nouns DAO governor contract, so it cannot check this proposal. Voting is disabled until it can."
-msgstr "このページはNouns DAOのガバナーコントラクトを読み取れなかったため、この提案を確認できません。確認できるまで投票は無効になります。"
 
 #: src/pages/CandidateHistoryPage/index.tsx
 msgid "Proposal Candidate"
@@ -1193,6 +1185,10 @@ msgstr "ストリームから引き出す"
 msgid "Remove sponsorship"
 msgstr "スポンサーシップを削除"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs a function this site does not know."
+msgstr "このアクションは、このサイトが把握していない関数を実行します。"
+
 #: src/components/NounderNounContent/index.tsx
 msgid "All Noun auction proceeds are sent to the"
 msgstr "すべてのNounオークションの収益は、"
@@ -1224,6 +1220,10 @@ msgstr "アクション詳細の確認"
 #: src/pages/CreateCandidate/index.tsx
 msgid "Candidate Created!"
 msgstr "候補が作成されました！"
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs {knownFunction}."
+msgstr "このアクションは {knownFunction} を実行します。"
 
 #: src/pages/CreateProposal/index.tsx
 msgid "Proposal Created!"
@@ -1387,6 +1387,10 @@ msgstr "ロゴ"
 #: src/components/ProposalActionsModal/steps/FunctionCallEnterArgsStep/index.tsx
 msgid "Back"
 msgstr "戻る"
+
+#: src/pages/Vote/index.tsx
+msgid "This page could not read the Nouns DAO governor contract. Voting is disabled until it can."
+msgstr "このページはNouns DAOのガバナーコントラクトを読み取れませんでした。読み取れるまで投票は無効になります。"
 
 #: src/pages/TraitsPage.tsx
 #: src/pages/BrandAssets/BrandAssetsPage.tsx
@@ -1734,6 +1738,10 @@ msgstr "Noun"
 msgid "Transaction Successful!"
 msgstr "取引に成功しました！"
 
+#: src/pages/Vote/index.tsx
+msgid "The data shown here does not match the Nouns DAO governor contract. Voting is disabled. Do not rely on it."
+msgstr "ここに表示されているデータは、Nouns DAOのガバナーコントラクトと一致しません。投票は無効になっています。このデータを信頼しないでください。"
+
 #: src/pages/Playground/index.tsx
 msgid "Generate Nouns"
 msgstr "Nounsを作る"
@@ -1816,14 +1824,6 @@ msgstr "メガネ"
 msgid "You have no Votes."
 msgstr "投票がありません。"
 
-#: src/components/ProposalContent/RawCallNote.tsx
-msgid "The proposal calls it “{claimed}”. That name was chosen by the proposer and is not verified."
-msgstr "提案ではこれを「{claimed}」と呼んでいます。この名前は提案者が選んだもので、検証されていません。"
-
-#: src/components/ProposalContent/RawCallNote.tsx
-msgid "This action runs {knownFunction} (selector {selector})."
-msgstr "このアクションは {knownFunction} を実行します（セレクター {selector}）。"
-
 #: src/components/StreamWithdrawModal/index.tsx
 msgid "There was an error withdrawing to your wallet."
 msgstr "ウォレットへの引き出し中にエラーが発生しました。"
@@ -1859,10 +1859,6 @@ msgstr "候補者"
 #: src/components/Documentation/index.tsx
 msgid "Nouns DUNA is a legally recognized Decentralized Unincorporated Nonprofit Association established in Wyoming via <0/> designed to provide a robust legal framework that aligns with the decentralized nature of Nouns DAO. This structure allows Nouns DAO to operate with limited liability protection and legal clarity without compromising its decentralized governance ethos."
 msgstr "Nouns DUNAは、ワイオミング州で設立された法的に認められた分散型非法人非営利協会で、<0/> を通じて設立され、Nouns DAOの分散型の性質に沿った堅牢な法的枠組みを提供するように設計されています。この構造により、Nouns DAOは分散ガバナンスの精神を損なうことなく、有限責任保護と法的明確性を持って運営することができます。"
-
-#: src/components/ProposalContent/RawCallNote.tsx
-msgid "This action runs a function this site does not know (selector {selector})."
-msgstr "このアクションは、このサイトが把握していない関数を実行します（セレクター {selector}）。"
 
 #: src/components/Banner/index.tsx
 msgid "EVERY DAY,"

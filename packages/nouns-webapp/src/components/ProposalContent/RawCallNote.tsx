@@ -27,21 +27,16 @@ export default function RawCallNote({ transaction }: Readonly<{ transaction: Pro
         {!isSelectorKnown(transaction) ? (
           <Trans>This site cannot tell which function this action runs.</Trans>
         ) : knownFunction !== undefined ? (
-          <Trans>
-            This action runs {knownFunction} (selector {selector}).
-          </Trans>
+          <Trans>This action runs {knownFunction}.</Trans>
         ) : (
-          <Trans>This action runs a function this site does not know (selector {selector}).</Trans>
+          <Trans>This action runs a function this site does not know.</Trans>
         )}{' '}
         {claimed !== '' &&
           claimed !== knownFunction &&
           (PLAIN_SIGNATURE.test(claimed) ? (
-            <Trans>
-              The proposal calls it “{claimed}”. That name was chosen by the proposer and is not
-              verified.
-            </Trans>
+            <Trans>The proposal calls it “{claimed}”. That name is not verified.</Trans>
           ) : (
-            <Trans>The function name in the proposal is not a valid function signature.</Trans>
+            <Trans>The function name in the proposal is not valid.</Trans>
           ))}
       </div>
     </div>

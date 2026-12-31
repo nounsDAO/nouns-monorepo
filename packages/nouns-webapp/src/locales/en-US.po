@@ -147,6 +147,10 @@ msgstr "Ended"
 msgid "Select signatures"
 msgstr "Select signatures"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The function name in the proposal is not valid."
+msgstr "The function name in the proposal is not valid."
+
 #: src/components/ProposalActionsModal/steps/FunctionCallEnterArgsStep/index.tsx
 msgid "Invalid Arguments"
 msgstr "Invalid Arguments"
@@ -229,10 +233,6 @@ msgstr "Making a proposal requires {threshold} votes"
 #: src/pages/Fork/WithdrawNounsButton.tsx
 msgid "Withdraw Nouns from escrow"
 msgstr "Withdraw Nouns from escrow"
-
-#: src/pages/Vote/index.tsx
-msgid "The proposal may have been edited a moment ago. This page is reading it again."
-msgstr "The proposal may have been edited a moment ago. This page is reading it again."
 
 #: src/components/ProposalActionsModal/steps/SelectProposalActionStep/index.tsx
 msgid "Add Proposal Action"
@@ -426,6 +426,10 @@ msgstr "Nouns DUNA"
 msgid "Address"
 msgstr "Address"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The proposal calls it “{claimed}”. That name is not verified."
+msgstr "The proposal calls it “{claimed}”. That name is not verified."
+
 #: src/pages/Vote/index.tsx
 msgid "Proposal Canceled!"
 msgstr "Proposal Canceled!"
@@ -611,10 +615,6 @@ msgstr "View the candidate"
 #: src/components/ProposalStatus/index.tsx
 msgid "Succeeded"
 msgstr "Succeeded"
-
-#: src/components/ProposalContent/RawCallNote.tsx
-msgid "The function name in the proposal is not a valid function signature."
-msgstr "The function name in the proposal is not a valid function signature."
 
 #: src/pages/Vote/index.tsx
 msgid "Proposal Executed!"
@@ -969,10 +969,6 @@ msgid "Download official Nouns DAO brand assets including our iconic noggles in 
 msgstr "Download official Nouns DAO brand assets including our iconic noggles in various formats."
 
 #: src/pages/Vote/index.tsx
-msgid "The proposal data shown on this page does not match the Nouns DAO governor contract. Voting is disabled. Do not rely on the description or the transactions below."
-msgstr "The proposal data shown on this page does not match the Nouns DAO governor contract. Voting is disabled. Do not rely on the description or the transactions below."
-
-#: src/pages/Vote/index.tsx
 msgid "Only visible to you"
 msgstr "Only visible to you"
 
@@ -990,10 +986,6 @@ msgstr "Delegate"
 #: src/pages/CreateCandidate/index.tsx
 msgid "{0} ETH fee upon submission"
 msgstr "{0} ETH fee upon submission"
-
-#: src/pages/Vote/index.tsx
-msgid "This page could not read the Nouns DAO governor contract, so it cannot check this proposal. Voting is disabled until it can."
-msgstr "This page could not read the Nouns DAO governor contract, so it cannot check this proposal. Voting is disabled until it can."
 
 #: src/pages/CandidateHistoryPage/index.tsx
 msgid "Proposal Candidate"
@@ -1188,6 +1180,10 @@ msgstr "Withdraw from Stream"
 msgid "Remove sponsorship"
 msgstr "Remove sponsorship"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs a function this site does not know."
+msgstr "This action runs a function this site does not know."
+
 #: src/components/NounderNounContent/index.tsx
 msgid "All Noun auction proceeds are sent to the"
 msgstr "All Noun auction proceeds are sent to the"
@@ -1219,6 +1215,10 @@ msgstr "Review Action Details"
 #: src/pages/CreateCandidate/index.tsx
 msgid "Candidate Created!"
 msgstr "Candidate Created!"
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs {knownFunction}."
+msgstr "This action runs {knownFunction}."
 
 #: src/pages/CreateProposal/index.tsx
 msgid "Proposal Created!"
@@ -1382,6 +1382,10 @@ msgstr "Logo"
 #: src/components/ProposalActionsModal/steps/FunctionCallEnterArgsStep/index.tsx
 msgid "Back"
 msgstr "Back"
+
+#: src/pages/Vote/index.tsx
+msgid "This page could not read the Nouns DAO governor contract. Voting is disabled until it can."
+msgstr "This page could not read the Nouns DAO governor contract. Voting is disabled until it can."
 
 #: src/pages/TraitsPage.tsx
 #: src/pages/BrandAssets/BrandAssetsPage.tsx
@@ -1729,6 +1733,10 @@ msgstr "Noun"
 msgid "Transaction Successful!"
 msgstr "Transaction Successful!"
 
+#: src/pages/Vote/index.tsx
+msgid "The data shown here does not match the Nouns DAO governor contract. Voting is disabled. Do not rely on it."
+msgstr "The data shown here does not match the Nouns DAO governor contract. Voting is disabled. Do not rely on it."
+
 #: src/pages/Playground/index.tsx
 msgid "Generate Nouns"
 msgstr "Generate Nouns"
@@ -1811,14 +1819,6 @@ msgstr "Glasses"
 msgid "You have no Votes."
 msgstr "You have no Votes."
 
-#: src/components/ProposalContent/RawCallNote.tsx
-msgid "The proposal calls it “{claimed}”. That name was chosen by the proposer and is not verified."
-msgstr "The proposal calls it “{claimed}”. That name was chosen by the proposer and is not verified."
-
-#: src/components/ProposalContent/RawCallNote.tsx
-msgid "This action runs {knownFunction} (selector {selector})."
-msgstr "This action runs {knownFunction} (selector {selector})."
-
 #: src/components/StreamWithdrawModal/index.tsx
 msgid "There was an error withdrawing to your wallet."
 msgstr "There was an error withdrawing to your wallet."
@@ -1854,10 +1854,6 @@ msgstr "Candidate"
 #: src/components/Documentation/index.tsx
 msgid "Nouns DUNA is a legally recognized Decentralized Unincorporated Nonprofit Association established in Wyoming via <0/> designed to provide a robust legal framework that aligns with the decentralized nature of Nouns DAO. This structure allows Nouns DAO to operate with limited liability protection and legal clarity without compromising its decentralized governance ethos."
 msgstr "Nouns DUNA is a legally recognized Decentralized Unincorporated Nonprofit Association established in Wyoming via <0/> designed to provide a robust legal framework that aligns with the decentralized nature of Nouns DAO. This structure allows Nouns DAO to operate with limited liability protection and legal clarity without compromising its decentralized governance ethos."
-
-#: src/components/ProposalContent/RawCallNote.tsx
-msgid "This action runs a function this site does not know (selector {selector})."
-msgstr "This action runs a function this site does not know (selector {selector})."
 
 #: src/components/Banner/index.tsx
 msgid "EVERY DAY,"
