@@ -6,6 +6,8 @@ import ReactMarkdown from 'react-markdown';
 import remarkBreaks from 'remark-breaks';
 import remarkGfm from 'remark-gfm';
 
+import { markdownComponents } from '@/utils/markdownComponents';
+
 import classes from './ProposalEditor.module.css';
 
 const ProposalEditor = ({
@@ -65,9 +67,11 @@ const ProposalEditor = ({
           )}
           <ReactMarkdown
             className={classes.markdown}
-            children={proposalText}
             remarkPlugins={[remarkBreaks, remarkGfm]}
-          />
+            components={markdownComponents}
+          >
+            {proposalText}
+          </ReactMarkdown>
         </div>
       )}
     </div>

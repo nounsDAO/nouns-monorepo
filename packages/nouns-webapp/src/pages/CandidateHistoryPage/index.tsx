@@ -18,6 +18,7 @@ import ProposalTransactionsDiffs from '@/components/ProposalContent/ProposalTran
 import editorClasses from '@/components/ProposalEditor/ProposalEditor.module.css';
 import headerClasses from '@/components/ProposalHeader/ProposalHeader.module.css';
 import Section from '@/layout/Section';
+import { markdownComponents } from '@/utils/markdownComponents';
 import { processProposalDescriptionText } from '@/utils/processProposalDescriptionText';
 import {
   ProposalCandidateVersionContent,
@@ -59,9 +60,11 @@ const CandidateHistoryPage = () => {
     return (
       <ReactMarkdown
         className={clsx(editorClasses.markdown, editorClasses.diffs)}
-        children={str}
         remarkPlugins={[remarkBreaks, remarkGfm]}
-      />
+        components={markdownComponents}
+      >
+        {str}
+      </ReactMarkdown>
     );
   };
 
