@@ -9,7 +9,7 @@ import type {
 } from '@/subgraphs/graphql';
 import type { Address, Hash, Hex } from '@/utils/types';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { useQuery } from '@apollo/client';
 import { useQuery as useReactQuery } from '@tanstack/react-query';
@@ -18,22 +18,26 @@ import {
   flatMap,
   forEach,
   isBigInt,
+  isDeepEqual,
   isNonNullish,
   isNullish,
   isTruthy,
   map,
   pipe,
   sort,
+  sortBy,
 } from 'remeda';
 import {
   type AbiParameter,
   decodeAbiParameters,
   decodeEventLog,
+  encodeAbiParameters,
   formatEther,
   keccak256,
   parseAbiItem,
   parseAbiParameters,
   stringToBytes,
+  toHex,
 } from 'viem';
 import { mainnet } from 'viem/chains';
 import { useAccount, useBlockNumber, usePublicClient, useReadContracts } from 'wagmi';
@@ -68,6 +72,7 @@ import {
 import { useBlockTimestamp } from '@/hooks/useBlockTimestamp';
 import { usePaginatedProposals } from '@/hooks/usePaginatedProposals';
 import { usePaginatedSubgraph } from '@/hooks/usePaginatedSubgraph';
+import { knownFunctionBySelector } from '@/utils/knownFunctions';
 import { defaultChain } from '@/wagmi';
 
 import {
@@ -144,6 +149,10 @@ export interface ProposalDetail {
   value?: bigint;
   functionSig?: string;
   callData: Hex;
+  /** Decoded arguments, one text per parameter. Only set together with functionSig. */
+  args?: string[];
+  /** The signature text of a call that is shown raw. It is the proposer's claim, not a fact. */
+  claimedSignature?: string;
 }
 
 export interface PartialProposal {
@@ -456,16 +465,46 @@ const determineCallData = (types: string | undefined, value: bigint | undefined)
   return '';
 };
 
+/** The call as hex, with question marks for a selector that cannot be computed from what the indexer returned. */
+export const rawCallText = ({ callData, claimedSignature }: ProposalDetail): string =>
+  claimedSignature?.includes('\uFFFD') === true ? `0x????????${callData.slice(10)}` : callData;
+
+/** Text written by the proposer, with every character that would not be visible as itself escaped. */
+const visibleText = (text: string): string =>
+  text.replace(/[\p{C}\p{Z}\p{Default_Ignorable_Code_Point}\u2800\ufffc]/gu, c =>
+    c === ' ' ? c : `\\u{${c.codePointAt(0)?.toString(16)}}`,
+  );
+
+// Lists keep their brackets and texts their quotes, so that one argument cannot pass for another or for several.
+const formatArgument = (param: AbiParameter, value: unknown): string => {
+  if (Array.isArray(value)) {
+    const members =
+      param.type === 'tuple'
+        ? (param as { components: readonly AbiParameter[] }).components
+        : undefined;
+    const element = { ...param, type: param.type.replace(/\[\d*]$/, '') };
+    return `[${value.map((v, i) => formatArgument(members?.[i] ?? element, v)).join(', ')}]`;
+  }
+  // The left-to-right mark keeps right-to-left letters in a text from changing the order of what follows it on the line.
+  return param.type === 'string' ? `${visibleText(JSON.stringify(value))}\u200e` : String(value);
+};
+
 export const formatProposalTransactionDetails = (details: {
   readonly targets: readonly Address[];
   readonly signatures: readonly string[];
   readonly values: readonly bigint[];
   readonly calldatas: readonly Hex[];
 }) =>
-  details.targets.map((target, i) => {
+  details.targets.map((target, i): ProposalDetail => {
     const signature = details.signatures[i];
     const value = details.values[i] ?? 0n;
     const callData = details.calldatas[i];
+    const rawCall = {
+      target,
+      callData: concatSelectorToCalldata(signature, callData ?? '0x'),
+      value,
+      ...(signature ? { claimedSignature: signature } : {}),
+    };
 
     // Preserve the historical display for a plain ETH transfer.
     // The amount is shown as the transfer argument, without appending raw wei.
@@ -477,40 +516,33 @@ export const formatProposalTransactionDetails = (details: {
       };
     }
 
-    const [name = 'unknown', types] = (signature?.slice?.(0, -1) ?? 'unknown()').split(/\((.*)/s);
-
-    if (!types) {
-      // no types to decode, show raw calldata or fallback
-      if (callData && callData !== '0x') {
-        return { target, callData: concatSelectorToCalldata(signature, callData), value };
-      }
-      return {
-        target,
-        functionSig: name || 'unknown',
-        callData: '' as Hex,
-        value,
-      };
+    // The treasury hashes the signature text to get the four-byte code, so the text alone doesn't prove which
+    // function runs. A name is shown only if the text is exactly a function this site knows. Everything else is
+    // shown as the call that will be made.
+    if (
+      !signature ||
+      knownFunctionBySelector(keccak256(stringToBytes(signature)).slice(0, 10)) !== signature
+    ) {
+      return rawCall;
     }
 
-    if (callData === '0x') {
-      return {
-        target,
-        callData: concatSelectorToCalldata(signature, callData),
-        value,
-      };
+    const [name, types] = signature.slice(0, -1).split(/\((.*)/s);
+
+    if (!types) {
+      return callData && callData !== '0x'
+        ? rawCall
+        : { target, functionSig: name, callData: '' as Hex, value };
     }
 
     try {
       const abiParams = parseAbiParameters(types) as AbiParameter[];
       const decoded = decodeAbiParameters(abiParams, callData);
-      return {
-        target,
-        functionSig: name,
-        callData: decoded.map(v => String(v)).join(',') as Hex,
-        value,
-      };
+      // The arguments must describe the whole call: encoding them again gives exactly this calldata.
+      if (encodeAbiParameters(abiParams, decoded) !== callData.toLowerCase()) return rawCall;
+      const args = abiParams.map((param, n) => formatArgument(param, decoded[n]));
+      return { target, functionSig: name, callData: args.join(',') as Hex, args, value };
     } catch {
-      return { target, callData: concatSelectorToCalldata(signature, callData), value };
+      return rawCall;
     }
   });
 
@@ -729,8 +761,8 @@ const parsePartialSubgraphProposal = (
     id: proposal.id,
     title: proposal.title ?? 'Untitled',
     status: getProposalState(
-      Number(blockNumber),
-      new Date((timestamp ?? 0) * 1000),
+      blockNumber === undefined ? undefined : Number(blockNumber),
+      timestamp === undefined ? undefined : new Date(timestamp * 1000),
       proposal,
       isDaoGteV3,
       onTimelockV1,
@@ -785,7 +817,7 @@ const parseSubgraphProposal = (
     proposer: proposal.proposer?.id as Address,
     status: getProposalState(
       blockNumber,
-      new Date((timestamp ?? 0) * 1000),
+      timestamp === undefined ? undefined : new Date(timestamp * 1000),
       proposal,
       isDaoGteV3,
       onTimelockV1,
@@ -819,7 +851,7 @@ export const useAllProposalsViaSubgraph = (): PartialProposalData => {
   const proposals = pipe(
     data?.proposals ?? [],
     map(proposal => {
-      return parsePartialSubgraphProposal(proposal, Number(blockNumber), timestamp, isDaoGteV3);
+      return parsePartialSubgraphProposal(proposal, blockNumber, timestamp, isDaoGteV3);
     }),
     filter((x): x is PartialProposal => x !== undefined),
   );
@@ -925,7 +957,195 @@ export const useProposal = (id: string | number, toUpdate?: boolean) => {
   const { data } = useQuery<{ proposal: Maybe<GraphQLProposal> }>(query, { variables });
   const proposal = data?.proposal ?? undefined;
 
-  return parseSubgraphProposal(proposal, Number(blockNumber), timestamp, toUpdate, isDaoGteV3);
+  return parseSubgraphProposal(
+    proposal,
+    blockNumber === undefined ? undefined : Number(blockNumber),
+    timestamp,
+    toUpdate,
+    isDaoGteV3,
+  );
+};
+
+/** `mismatch`: the governor holds another proposal than the subgraph. */
+export type GovernorCheck = 'pending' | 'verified' | 'mismatch';
+
+/** The four lists that `getActions` returns: targets, values, signatures and calldatas. */
+export type GovernorActions = readonly [
+  readonly Address[],
+  readonly bigint[],
+  readonly Hex[],
+  readonly Hex[],
+];
+
+// The signatures are read as bytes, because the treasury hashes the bytes.
+const getActionsAbi = [
+  {
+    type: 'function',
+    name: 'getActions',
+    stateMutability: 'view',
+    inputs: [{ name: 'proposalId', type: 'uint256' }],
+    outputs: [
+      { name: 'targets', type: 'address[]' },
+      { name: 'values', type: 'uint256[]' },
+      { name: 'signatures', type: 'bytes[]' },
+      { name: 'calldatas', type: 'bytes[]' },
+    ],
+  },
+] as const;
+
+const lowerCase = <T extends string>(text: T) => text.toLowerCase() as T;
+
+/** Compares the four lists as a whole, so a missing or an extra entry is a difference too. */
+export const checkProposalAgainstGovernor = (
+  requestedId: number,
+  proposal:
+    | Pick<GraphQLProposal, 'id' | 'targets' | 'values' | 'signatures' | 'calldatas'>
+    | undefined,
+  actions: GovernorActions | undefined,
+): GovernorCheck => {
+  if (proposal === undefined) return 'pending';
+  if (proposal.id !== String(requestedId)) return 'mismatch';
+  // An entry of another type, such as null, could be compared as another value than the page shows.
+  const lists = [proposal.targets, proposal.values, proposal.signatures, proposal.calldatas];
+  if (!lists.flat().every(entry => typeof entry === 'string')) return 'mismatch';
+  if (actions === undefined) return 'pending';
+
+  const [targets, values, signatures, calldatas] = actions;
+  if (targets.length === 0) return 'mismatch';
+
+  const isSame = isDeepEqual(
+    [targets.map(lowerCase), [...values], signatures.map(lowerCase), calldatas.map(lowerCase)],
+    [
+      (proposal.targets ?? []).map(target => lowerCase(target as Address)),
+      (proposal.values ?? []).map(value => BigInt(value)),
+      (proposal.signatures ?? []).map(signature => toHex(stringToBytes(signature))),
+      (proposal.calldatas ?? []).map(calldata => lowerCase(calldata as Hex)),
+    ],
+  );
+  return isSame ? 'verified' : 'mismatch';
+};
+
+/** A first read of the governor without an answer counts as failed after this time, until it answers. */
+const GOVERNOR_READ_LIMIT_MS = 15_000;
+
+/** Both are read again while they differ (the subgraph follows an edit later), the governor also after a failed read. */
+const REREAD_INTERVAL_MS = 5_000;
+const REREAD_LIMIT_MS = 180_000;
+
+/** A proposal from the subgraph, compared with the governor. If they agree, state and numbers are the governor's. */
+export const useCheckedProposal = (
+  id: number,
+): {
+  proposal: Proposal | undefined;
+  /** The result for the governor's last answer. */
+  check: GovernorCheck;
+  /** Whether the governor could not be read since. */
+  hasFailed: boolean;
+} => {
+  const { data: blockNumber } = useBlockNumber();
+  const timestamp = useBlockTimestamp(blockNumber);
+  const isDaoGteV3 = useIsDaoGteV3();
+  const { query, variables } = proposalQuery(id);
+  const { data, refetch: refetchProposal } = useQuery<{ proposal: Maybe<GraphQLProposal> }>(query, {
+    variables,
+  });
+  // Shown and compared come from this one answer. Two reads of one query can hold different answers.
+  const answer = data?.proposal ?? undefined;
+  const proposal = parseSubgraphProposal(
+    answer,
+    blockNumber === undefined ? undefined : Number(blockNumber),
+    timestamp,
+    undefined,
+    isDaoGteV3,
+  );
+  const publicClient = usePublicClient();
+  const governorRead = useReactQuery({
+    queryKey: ['governorProposal', id],
+    queryFn: async () => {
+      const governor = {
+        address: nounsGovernorAddress[defaultChain.id],
+        args: [BigInt(Number.isInteger(id) && id > 0 ? id : 0)],
+      } as const;
+      // One request (0: never cut it), so all three are from one block. When the state allows a vote, the
+      // actions are final.
+      const [actions, state, data] = await publicClient.multicall({
+        batchSize: 0,
+        contracts: [
+          { ...governor, abi: getActionsAbi, functionName: 'getActions' },
+          { ...governor, abi: nounsGovernorAbi, functionName: 'state' },
+          { ...governor, abi: nounsGovernorAbi, functionName: 'proposalsV3' },
+        ],
+      });
+      if (actions.error) throw actions.error;
+      // `state` also fails for a proposal that the governor doesn't know. That one has no actions.
+      const error = state.error ?? data.error;
+      if (error && actions.result[0].length > 0) throw error;
+      return { actions: actions.result, state: state.result, data: data.result };
+    },
+  });
+
+  const [lateId, setLateId] = useState<number>();
+  useEffect(() => {
+    const timer = setTimeout(() => setLateId(id), GOVERNOR_READ_LIMIT_MS);
+    return () => clearTimeout(timer);
+  }, [id]);
+
+  const { actions, state, data: onchain } = governorRead.data ?? {};
+  const check = checkProposalAgainstGovernor(id, answer, actions);
+  // A failed attempt counts until a later one succeeds.
+  const hasFailed =
+    check !== 'mismatch' &&
+    (governorRead.failureCount > 0 ||
+      governorRead.errorUpdatedAt > governorRead.dataUpdatedAt ||
+      (governorRead.data === undefined && lateId === id));
+
+  const { refetch: refetchGovernor } = governorRead;
+  useEffect(() => {
+    if (check !== 'mismatch' && !hasFailed) return;
+    const interval = setInterval(() => {
+      if (check === 'mismatch') refetchProposal().catch(() => undefined);
+      refetchGovernor({ cancelRefetch: false });
+    }, REREAD_INTERVAL_MS);
+    const limit = setTimeout(() => {
+      clearInterval(interval);
+    }, REREAD_LIMIT_MS);
+    return () => {
+      clearInterval(interval);
+      clearTimeout(limit);
+    };
+  }, [id, check, hasFailed, refetchProposal, refetchGovernor]);
+
+  const result = { proposal, check, hasFailed };
+  if (!proposal || !onchain || check !== 'verified') return result;
+  // The governor's last answer stays on the page when a later read fails.
+  return {
+    ...result,
+    proposal: {
+      ...proposal,
+      // The page has always shown a proposal that can still be updated as pending.
+      status: state === ProposalState.UPDATABLE ? ProposalState.PENDING : (state as ProposalState),
+      // Addresses in lower case and signers in this order, as the subgraph returns them.
+      proposer: lowerCase(onchain.proposer),
+      signers: pipe(
+        onchain.signers,
+        map(signer => ({ id: lowerCase(signer) })),
+        sortBy(({ id: signer }) => signer),
+      ),
+      forCount: Number(onchain.forVotes),
+      againstCount: Number(onchain.againstVotes),
+      abstainCount: Number(onchain.abstainVotes),
+      startBlock: onchain.startBlock,
+      endBlock: onchain.endBlock,
+      updatePeriodEndBlock: onchain.updatePeriodEndBlock,
+      objectionPeriodEndBlock: onchain.objectionPeriodEndBlock,
+      eta: onchain.eta > 0n ? new Date(Number(onchain.eta) * 1000) : undefined,
+      quorumVotes: Number(onchain.quorumVotes),
+      // The governor counts a voter's Nouns at the start block. For old proposals it was the creation block.
+      ...((state === ProposalState.ACTIVE || state === ProposalState.OBJECTION_PERIOD) && {
+        voteSnapshotBlock: onchain.startBlock,
+      }),
+    },
+  };
 };
 
 export const useProposalTitles = (ids: number[]): ProposalTitle[] | undefined => {

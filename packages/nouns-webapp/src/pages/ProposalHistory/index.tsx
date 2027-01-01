@@ -31,6 +31,8 @@ import { processProposalDescriptionText } from '@/utils/processProposalDescripti
 
 import { Link, useParams } from 'react-router';
 
+import { markdownComponents } from '@/utils/markdownComponents';
+
 dayjs.extend(utc);
 dayjs.extend(timezone);
 dayjs.extend(advanced);
@@ -64,9 +66,11 @@ const ProposalHistory = () => {
     return (
       <ReactMarkdown
         className={clsx(editorClasses.markdown, editorClasses.diffs)}
-        children={str}
         remarkPlugins={[remarkBreaks, remarkGfm]}
-      />
+        components={markdownComponents}
+      >
+        {str}
+      </ReactMarkdown>
     );
   };
   const headerDiffs = (str: string) => {

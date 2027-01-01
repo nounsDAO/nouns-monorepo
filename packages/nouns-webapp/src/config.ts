@@ -26,7 +26,7 @@ export const cache: Record<string, CacheBucket> = {
   },
   ens: {
     name: 'ens',
-    version: 'v1',
+    version: 'v2',
   },
 };
 

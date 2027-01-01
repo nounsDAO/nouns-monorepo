@@ -152,6 +152,10 @@ msgstr "終了しました"
 msgid "Select signatures"
 msgstr "署名を選択"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The function name in the proposal is not valid."
+msgstr "提案に記載された関数名は無効です。"
+
 #: src/components/ProposalActionsModal/steps/FunctionCallEnterArgsStep/index.tsx
 msgid "Invalid Arguments"
 msgstr "無効な引数"
@@ -427,6 +431,10 @@ msgstr "Nouns DUNA"
 msgid "Address"
 msgstr "アドレス"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The proposal calls it “{claimed}”. That name is not verified."
+msgstr "提案ではこれを「{claimed}」と呼んでいます。この名前は検証されていません。"
+
 #: src/pages/Vote/index.tsx
 msgid "Proposal Canceled!"
 msgstr "提案がキャンセルされました！"
@@ -459,6 +467,10 @@ msgstr "閾値情報を表示"
 #: src/components/ProposalStatus/index.tsx
 msgid "Active"
 msgstr "実行されました"
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This site cannot tell which function this action runs."
+msgstr "このサイトでは、このアクションがどの関数を実行するか判別できません。"
 
 #: src/components/ProposalActionsModal/steps/TransferFundsReviewStep/index.tsx
 #: src/components/ProposalActionsModal/steps/TransferFundsDetailsStep/index.tsx
@@ -592,7 +604,6 @@ msgstr "提案が実行されると想定する時点とストリームが始ま
 msgid "Forking is the crypto-native way for groups of token holders to exit together into a new instance of their protocol, resulting in maximal conservation of momentum in the ecosystem."
 msgstr "フォークは、トークン保有者のグループが一緒にプロトコルの新しいインスタンスに移行するための暗号ネイティブな方法であり、エコシステム内のモメンタムを最大限に維持します。"
 
-#: src/components/ProposalContent/ProposalTransactions.tsx
 #: src/components/ProposalContent/ProposalTransaction.tsx
 msgid "This transaction was automatically added to refill the TokenBuyer. Proposers do not receive this ETH."
 msgstr "この取引はTokenBuyerを補充するために自動的に追加されました。提案者はこのETHを受け取りません。"
@@ -1174,6 +1185,10 @@ msgstr "ストリームから引き出す"
 msgid "Remove sponsorship"
 msgstr "スポンサーシップを削除"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs a function this site does not know."
+msgstr "このアクションは、このサイトが把握していない関数を実行します。"
+
 #: src/components/NounderNounContent/index.tsx
 msgid "All Noun auction proceeds are sent to the"
 msgstr "すべてのNounオークションの収益は、"
@@ -1205,6 +1220,10 @@ msgstr "アクション詳細の確認"
 #: src/pages/CreateCandidate/index.tsx
 msgid "Candidate Created!"
 msgstr "候補が作成されました！"
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs {knownFunction}."
+msgstr "このアクションは {knownFunction} を実行します。"
 
 #: src/pages/CreateProposal/index.tsx
 msgid "Proposal Created!"
@@ -1368,6 +1387,10 @@ msgstr "ロゴ"
 #: src/components/ProposalActionsModal/steps/FunctionCallEnterArgsStep/index.tsx
 msgid "Back"
 msgstr "戻る"
+
+#: src/pages/Vote/index.tsx
+msgid "This page could not read the Nouns DAO governor contract. Voting is disabled until it can."
+msgstr "このページはNouns DAOのガバナーコントラクトを読み取れませんでした。読み取れるまで投票は無効になります。"
 
 #: src/pages/TraitsPage.tsx
 #: src/pages/BrandAssets/BrandAssetsPage.tsx
@@ -1599,9 +1622,7 @@ msgstr "デリゲートが更新されました"
 msgid "Auction ends in"
 msgstr "オークション終了まで"
 
-#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( Number(formatUnits(BigInt(d.callData.split(',')[1]), 6)), )
-#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( Number(formatUnits(BigInt(transaction.callData.split(',')[1]), 6)), )
-#: src/components/ProposalContent/ProposalTransactions.tsx
+#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( formatUnits(BigInt(args[1]), 6) as Intl.StringNumericLiteral, )
 #: src/components/ProposalContent/ProposalTransaction.tsx
 msgid "This transaction sends {0} USDC to <0/> via the DAO's PayerContract."
 msgstr "このトランザクションは、DAOのPayerContractを介して{0} USDCを<0/>に送信します。"
@@ -1716,6 +1737,10 @@ msgstr "Noun"
 #: src/pages/Vote/index.tsx
 msgid "Transaction Successful!"
 msgstr "取引に成功しました！"
+
+#: src/pages/Vote/index.tsx
+msgid "The data shown here does not match the Nouns DAO governor contract. Voting is disabled. Do not rely on it."
+msgstr "ここに表示されているデータは、Nouns DAOのガバナーコントラクトと一致しません。投票は無効になっています。このデータを信頼しないでください。"
 
 #: src/pages/Playground/index.tsx
 msgid "Generate Nouns"

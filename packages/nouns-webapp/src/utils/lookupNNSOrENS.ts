@@ -1,6 +1,22 @@
 import { parseAbiItem, PublicClient } from 'viem';
+import { normalize } from 'viem/ens';
 
 import { Address } from '@/utils/types';
+
+const ADDRESS_LIKE = /0x[\da-f]{40}|(?:^|\.)0x[\da-f]{8,}(?:\.|$)/;
+
+/**
+ * a name is shown only in its normalized form (ENSIP-15), and only if
+ * it holds no whole address and none of its labels reads as one
+ */
+export const isDisplayableName = (name: string | null | undefined): name is string => {
+  if (!name || ADDRESS_LIKE.test(name)) return false;
+  try {
+    return normalize(name) === name;
+  } catch {
+    return false;
+  }
+};
 
 /**
  * look up NNS or ENS (NNS first, ENS fallback)
@@ -20,7 +36,7 @@ export async function lookupNNSOrENS(
       functionName: 'resolve',
       args: [target],
     });
-    if (name) return name;
+    if (isDisplayableName(name)) return name;
   } catch {
     // no biggie, NNS miss
   }
@@ -33,7 +49,7 @@ export async function lookupNNSOrENS(
       functionName: 'resolve',
       args: [target],
     });
-    return name || null;
+    return isDisplayableName(name) ? name : null;
   } catch {
     return null;
   }

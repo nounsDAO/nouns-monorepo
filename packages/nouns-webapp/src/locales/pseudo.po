@@ -147,6 +147,10 @@ msgstr ""
 msgid "Select signatures"
 msgstr ""
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The function name in the proposal is not valid."
+msgstr ""
+
 #: src/components/ProposalActionsModal/steps/FunctionCallEnterArgsStep/index.tsx
 msgid "Invalid Arguments"
 msgstr ""
@@ -422,6 +426,10 @@ msgstr ""
 msgid "Address"
 msgstr ""
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The proposal calls it “{claimed}”. That name is not verified."
+msgstr ""
+
 #: src/pages/Vote/index.tsx
 msgid "Proposal Canceled!"
 msgstr ""
@@ -453,6 +461,10 @@ msgstr ""
 #: src/components/ProposalStatusCopy/index.tsx
 #: src/components/ProposalStatus/index.tsx
 msgid "Active"
+msgstr ""
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This site cannot tell which function this action runs."
 msgstr ""
 
 #: src/components/ProposalActionsModal/steps/TransferFundsReviewStep/index.tsx
@@ -587,7 +599,6 @@ msgstr ""
 msgid "Forking is the crypto-native way for groups of token holders to exit together into a new instance of their protocol, resulting in maximal conservation of momentum in the ecosystem."
 msgstr ""
 
-#: src/components/ProposalContent/ProposalTransactions.tsx
 #: src/components/ProposalContent/ProposalTransaction.tsx
 msgid "This transaction was automatically added to refill the TokenBuyer. Proposers do not receive this ETH."
 msgstr ""
@@ -1169,6 +1180,10 @@ msgstr ""
 msgid "Remove sponsorship"
 msgstr ""
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs a function this site does not know."
+msgstr ""
+
 #: src/components/NounderNounContent/index.tsx
 msgid "All Noun auction proceeds are sent to the"
 msgstr ""
@@ -1199,6 +1214,10 @@ msgstr ""
 
 #: src/pages/CreateCandidate/index.tsx
 msgid "Candidate Created!"
+msgstr ""
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs {knownFunction}."
 msgstr ""
 
 #: src/pages/CreateProposal/index.tsx
@@ -1362,6 +1381,10 @@ msgstr ""
 #: src/components/ProposalActionsModal/steps/FunctionCallReviewStep/index.tsx
 #: src/components/ProposalActionsModal/steps/FunctionCallEnterArgsStep/index.tsx
 msgid "Back"
+msgstr ""
+
+#: src/pages/Vote/index.tsx
+msgid "This page could not read the Nouns DAO governor contract. Voting is disabled until it can."
 msgstr ""
 
 #: src/pages/TraitsPage.tsx
@@ -1594,9 +1617,7 @@ msgstr ""
 msgid "Auction ends in"
 msgstr ""
 
-#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( Number(formatUnits(BigInt(d.callData.split(',')[1]), 6)), )
-#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( Number(formatUnits(BigInt(transaction.callData.split(',')[1]), 6)), )
-#: src/components/ProposalContent/ProposalTransactions.tsx
+#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( formatUnits(BigInt(args[1]), 6) as Intl.StringNumericLiteral, )
 #: src/components/ProposalContent/ProposalTransaction.tsx
 msgid "This transaction sends {0} USDC to <0/> via the DAO's PayerContract."
 msgstr ""
@@ -1710,6 +1731,10 @@ msgstr ""
 
 #: src/pages/Vote/index.tsx
 msgid "Transaction Successful!"
+msgstr ""
+
+#: src/pages/Vote/index.tsx
+msgid "The data shown here does not match the Nouns DAO governor contract. Voting is disabled. Do not rely on it."
 msgstr ""
 
 #: src/pages/Playground/index.tsx

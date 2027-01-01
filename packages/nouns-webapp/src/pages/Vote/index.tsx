@@ -14,7 +14,7 @@ import en from 'dayjs/locale/en';
 import advanced from 'dayjs/plugin/advancedFormat';
 import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
-import { Button, Card, Col, Row, Spinner } from 'react-bootstrap';
+import { Alert, Button, Card, Col, Row, Spinner } from 'react-bootstrap';
 import { Link, useParams } from 'react-router';
 import ReactTooltip from 'react-tooltip';
 import { isNonNullish } from 'remeda';
@@ -47,11 +47,11 @@ import {
   ProposalState,
   ProposalVersion,
   useCancelProposal,
+  useCheckedProposal,
   useExecuteProposal,
   useHasVotedOnProposal,
   useIsDaoGteV3,
   useIsForkActive,
-  useProposal,
   useProposalVersions,
   useQueueProposal,
 } from '@/wrappers/nounsDao';
@@ -113,7 +113,8 @@ const VotePage = () => {
   const [isObjectionPeriod, setIsObjectionPeriod] = useState<boolean>(false);
   const [forkPeriodMessage, setForkPeriodMessage] = useState<ReactNode>(<></>);
   const [isExecutable, setIsExecutable] = useState<boolean>(true);
-  const proposal = useProposal(Number(id));
+  const { proposal, check, hasFailed } = useCheckedProposal(Number(id));
+  const isChecked = !hasFailed && check === 'verified';
   const proposalVersions = useProposalVersions(Number(id));
   const activeLocale = useActiveLocale();
   const { _ } = useLingui();
@@ -253,6 +254,7 @@ const VotePage = () => {
   };
 
   const isActionable = () => {
+    if (!isChecked) return false;
     if (isUpdateable() && !(isProposer() || isProposalSigner)) {
       return false;
     } else if (isAwaitingStateChange()) {
@@ -443,8 +445,15 @@ const VotePage = () => {
 
   const isWalletConnected = activeAccount !== undefined;
   const isActiveForVoting =
-    proposal?.status === ProposalState.ACTIVE ||
-    proposal?.status === ProposalState.OBJECTION_PERIOD;
+    isChecked &&
+    (proposal?.status === ProposalState.ACTIVE ||
+      proposal?.status === ProposalState.OBJECTION_PERIOD);
+
+  // No window stays open without the offer that opened it, and none goes over to another proposal.
+  const [shownId, setShownId] = useState(id);
+  if (showVoteModal && (!isActiveForVoting || id !== shownId)) setShowVoteModal(false);
+  if (showStreamWithdrawModal && (!isChecked || id !== shownId)) setShowStreamWithdrawModal(false);
+  if (id !== shownId) setShownId(id);
 
   useEffect(() => {
     if (
@@ -510,13 +519,30 @@ const VotePage = () => {
         tokenAddress={streamWithdrawInfo?.tokenAddress ?? zeroAddress}
       />
       <VoteModal
+        key={id}
         show={showVoteModal}
         onHide={() => setShowVoteModal(false)}
-        proposalId={proposal?.id}
+        proposalId={isChecked ? proposal?.id : undefined}
         availableVotes={userVotes ?? 0}
         isObjectionPeriod={isObjectionPeriod}
       />
       <Col lg={isUpdateable() ? 12 : 10} className={classes.wrapper}>
+        {check === 'mismatch' && (
+          <Alert variant="danger">
+            <Trans>
+              The data shown here does not match the Nouns DAO governor contract. Voting is
+              disabled. Do not rely on it.
+            </Trans>
+          </Alert>
+        )}
+        {hasFailed && (
+          <Alert variant="warning">
+            <Trans>
+              This page could not read the Nouns DAO governor contract. Voting is disabled until it
+              can.
+            </Trans>
+          </Alert>
+        )}
         {proposal !== undefined && (
           <ProposalHeader
             proposal={proposal}
@@ -534,7 +560,8 @@ const VotePage = () => {
         )}
       </Col>
       <Col lg={isUpdateable() ? 12 : 10} className={clsx(classes.proposal, classes.wrapper)}>
-        {proposal.status === ProposalState.EXECUTED &&
+        {isChecked &&
+          proposal.status === ProposalState.EXECUTED &&
           proposal.details
             .filter(txn => txn?.functionSig?.includes('createStream') === true)
             .map(txn => {
@@ -578,7 +605,11 @@ const VotePage = () => {
             })}
         <Row className={clsx(classes.section, classes.transitionStateButtonSection)}>
           <Col className="d-grid gap-4">
-            {userVotes !== undefined && userVotes > 0 && !hasVoted && isObjectionPeriod ? (
+            {isActiveForVoting &&
+            userVotes !== undefined &&
+            userVotes > 0 &&
+            !hasVoted &&
+            isObjectionPeriod ? (
               <div className={classes.objectionWrapper}>
                 <div className={classes.objection}>
                   <div className={classes.objectionHeader}>
@@ -805,7 +836,7 @@ const VotePage = () => {
                 proposeOnV1={proposal.onTimelockV1}
               />
             </Col>
-            <Col xl={4} lg={12} className={classes.sidebar}>
+            <Col xl={4} lg={12} className={classes.sidebar} inert={!isChecked}>
               {proposalVersions !== undefined && (
                 <VoteSignals
                   feedback={proposalFeedback}

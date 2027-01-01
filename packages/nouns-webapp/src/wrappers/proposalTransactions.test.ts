@@ -41,13 +41,14 @@ describe('proposal transaction parsing', () => {
     expect(format(signature, '0x')).toEqual({
       target,
       callData: concatSelectorToCalldata(signature, '0x'),
+      claimedSignature: signature,
       value: 0n,
     });
   });
   it('decodes arguments and keeps attached ETH separate', () => {
     expect(
       format('deposit(uint256)', encodeAbiParameters([{ type: 'uint256' }], [42n]), 1n),
-    ).toEqual({ target, functionSig: 'deposit', callData: '42', value: 1n });
+    ).toEqual({ target, functionSig: 'deposit', callData: '42', args: ['42'], value: 1n });
   });
   it('preserves selector-bearing calldata when the signature is empty', () => {
     expect(format('', '0x12345678').callData).toBe('0x12345678');

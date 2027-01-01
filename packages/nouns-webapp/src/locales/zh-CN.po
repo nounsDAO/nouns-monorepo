@@ -147,6 +147,10 @@ msgstr "已结束"
 msgid "Select signatures"
 msgstr "选择签名"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The function name in the proposal is not valid."
+msgstr "提案中的函数名称无效。"
+
 #: src/components/ProposalActionsModal/steps/FunctionCallEnterArgsStep/index.tsx
 msgid "Invalid Arguments"
 msgstr "参数无效"
@@ -422,6 +426,10 @@ msgstr "Nouns DUNA"
 msgid "Address"
 msgstr "地址"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "The proposal calls it “{claimed}”. That name is not verified."
+msgstr "提案将其称为“{claimed}”。该名称未经验证。"
+
 #: src/pages/Vote/index.tsx
 msgid "Proposal Canceled!"
 msgstr "提案已取消！"
@@ -454,6 +462,10 @@ msgstr "查看门槛信息"
 #: src/components/ProposalStatus/index.tsx
 msgid "Active"
 msgstr "活跃"
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This site cannot tell which function this action runs."
+msgstr "本网站无法判断此操作会运行哪个函数。"
 
 #: src/components/ProposalActionsModal/steps/TransferFundsReviewStep/index.tsx
 #: src/components/ProposalActionsModal/steps/TransferFundsDetailsStep/index.tsx
@@ -587,7 +599,6 @@ msgstr "我们建议，在您预估的提案执行时间和流支付开始时间
 msgid "Forking is the crypto-native way for groups of token holders to exit together into a new instance of their protocol, resulting in maximal conservation of momentum in the ecosystem."
 msgstr "分叉为代币持有者群体提供了一种加密原生途径，使他们能够共同过渡到协议的新实例中，从而最大限度地维系生态系统的发展势头。"
 
-#: src/components/ProposalContent/ProposalTransactions.tsx
 #: src/components/ProposalContent/ProposalTransaction.tsx
 msgid "This transaction was automatically added to refill the TokenBuyer. Proposers do not receive this ETH."
 msgstr "此交易被自动添加以补充 TokenBuyer。提案者不会收到这些 ETH。"
@@ -1169,6 +1180,10 @@ msgstr "从流支付中提取"
 msgid "Remove sponsorship"
 msgstr "移除支持"
 
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs a function this site does not know."
+msgstr "此操作运行本网站不认识的函数。"
+
 #: src/components/NounderNounContent/index.tsx
 msgid "All Noun auction proceeds are sent to the"
 msgstr "所有 Noun 拍卖收益均发送至"
@@ -1200,6 +1215,10 @@ msgstr "审核操作详情"
 #: src/pages/CreateCandidate/index.tsx
 msgid "Candidate Created!"
 msgstr "候选已创建！"
+
+#: src/components/ProposalContent/RawCallNote.tsx
+msgid "This action runs {knownFunction}."
+msgstr "此操作运行 {knownFunction}。"
 
 #: src/pages/CreateProposal/index.tsx
 msgid "Proposal Created!"
@@ -1363,6 +1382,10 @@ msgstr "标志"
 #: src/components/ProposalActionsModal/steps/FunctionCallEnterArgsStep/index.tsx
 msgid "Back"
 msgstr "返回"
+
+#: src/pages/Vote/index.tsx
+msgid "This page could not read the Nouns DAO governor contract. Voting is disabled until it can."
+msgstr "本页面无法读取 Nouns DAO 治理合约。在能够读取之前，投票已禁用。"
 
 #: src/pages/TraitsPage.tsx
 #: src/pages/BrandAssets/BrandAssetsPage.tsx
@@ -1594,9 +1617,7 @@ msgstr "委托已更新！"
 msgid "Auction ends in"
 msgstr "拍卖剩余时间"
 
-#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( Number(formatUnits(BigInt(d.callData.split(',')[1]), 6)), )
-#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( Number(formatUnits(BigInt(transaction.callData.split(',')[1]), 6)), )
-#: src/components/ProposalContent/ProposalTransactions.tsx
+#. placeholder {0}: Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format( formatUnits(BigInt(args[1]), 6) as Intl.StringNumericLiteral, )
 #: src/components/ProposalContent/ProposalTransaction.tsx
 msgid "This transaction sends {0} USDC to <0/> via the DAO's PayerContract."
 msgstr "此交易通过 DAO 的支付合约向 <0/> 发送 {0} USDC。"
@@ -1711,6 +1732,10 @@ msgstr "Noun"
 #: src/pages/Vote/index.tsx
 msgid "Transaction Successful!"
 msgstr "交易成功！"
+
+#: src/pages/Vote/index.tsx
+msgid "The data shown here does not match the Nouns DAO governor contract. Voting is disabled. Do not rely on it."
+msgstr "此处显示的数据与 Nouns DAO 治理合约不一致。投票已禁用。请勿依赖该数据。"
 
 #: src/pages/Playground/index.tsx
 msgid "Generate Nouns"

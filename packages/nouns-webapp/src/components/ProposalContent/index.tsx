@@ -16,6 +16,7 @@ import {
   buildEtherscanHoldingsLink,
   buildEtherscanTxLink,
 } from '@/utils/etherscan';
+import { markdownComponents } from '@/utils/markdownComponents';
 import { processProposalDescriptionText } from '@/utils/processProposalDescriptionText';
 import { defaultChain } from '@/wagmi';
 import { ProposalDetail } from '@/wrappers/nounsDao';
@@ -65,24 +66,28 @@ const ProposalContent: React.FC<ProposalContentProps> = props => {
   return (
     <>
       <Row>
-        <Col className={clsx(classes.section, props.hasSidebar && classes.hasSidebar)}>
+        <Col className={clsx(classes.section, props.hasSidebar === true && classes.hasSidebar)}>
           <h5>
             <Trans>Description</Trans>
           </h5>
           {description && (
-            <ReactMarkdown className={classes.markdown} remarkPlugins={[remarkBreaks, remarkGfm]}>
+            <ReactMarkdown
+              className={classes.markdown}
+              remarkPlugins={[remarkBreaks, remarkGfm]}
+              components={markdownComponents}
+            >
               {processProposalDescriptionText(description, title)}
             </ReactMarkdown>
           )}
         </Col>
       </Row>
-      {details && (
+      {details != null && (
         <Row>
           <Col className={classes.section}>
             <h5>
               <Trans>Proposed Transactions</Trans>
             </h5>
-            {props.proposeOnV1 && (
+            {props.proposeOnV1 === true && (
               <Alert variant="warning" className="mb-4">
                 <Trans>
                   This proposal interacts with the{' '}

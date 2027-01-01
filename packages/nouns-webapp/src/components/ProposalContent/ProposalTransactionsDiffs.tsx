@@ -2,7 +2,7 @@ import ReactDiffViewer from 'react-diff-viewer';
 import { formatEther, Hex } from 'viem';
 
 import { Address } from '@/utils/types';
-import { ProposalDetail } from '@/wrappers/nounsDao';
+import { ProposalDetail, rawCallText } from '@/wrappers/nounsDao';
 
 import classes from './ProposalContent.module.css';
 import ProposalTransaction from './ProposalTransaction';
@@ -28,6 +28,8 @@ export default function ProposalTransactions({ oldTransactions, newTransactions 
       functionSig: tx.functionSig,
       value: tx.value,
       callData: tx.callData,
+      args: tx.args,
+      claimedSignature: tx.claimedSignature,
     };
   };
   const longerArray =
@@ -44,7 +46,8 @@ export default function ProposalTransactions({ oldTransactions, newTransactions 
   const stringifyTx = (tx: ProposalDetail) => {
     const functionName = tx.functionSig ? `.${tx.functionSig}` : '';
     const value = tx.value != null && tx.value !== 0n ? ` [${formatEther(tx.value)} ETH]` : '';
-    return tx.target + functionName + value + '(' + tx.callData + ')';
+    const call = tx.functionSig ? tx.callData : rawCallText(tx);
+    return tx.target + functionName + value + '(' + call + ')';
   };
 
   const isEmptyTx = (tx: ProposalDetail) => {
